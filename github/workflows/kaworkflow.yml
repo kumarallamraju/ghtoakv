@@ -1,0 +1,14 @@
+- name: Retrieve Secret from Key Vault
+  id: getsecret
+  run: |
+    # Use the Key Vault name from a GitHub secret
+    KV_NAME="${{ secrets.KEYVAULT_NAME }}"
+
+    # Retrieve the secret value using Azure CLI with your actual secret name
+    SECRET_VALUE=$(az keyvault secret show --name "prod-web-app-sql-password" --vault-name "$KV_NAME" --query value -o tsv)
+
+    # Mask the secret in the logs for security
+    echo "::add-mask::$SECRET_VALUE"
+
+    # Export the secret as an environment variable for subsequent steps
+    echo "DATABASE_PASSWORD=$SECRET_VALUE" >> $GITHUB_ENV
